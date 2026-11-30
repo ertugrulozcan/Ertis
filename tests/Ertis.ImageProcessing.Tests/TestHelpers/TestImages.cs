@@ -29,16 +29,19 @@ public static class TestImages
 		
 		if (orientation != null || withGps)
 		{
-			image.Metadata.ExifProfile = new ExifProfile();
+			// ImageSharp 4.1.4+ rejects an empty EXIF profile, so the profile is filled before it is assigned
+			var exifProfile = new ExifProfile();
 			if (orientation != null)
 			{
-				image.Metadata.ExifProfile.SetValue(ExifTag.Orientation, orientation.Value);
+				exifProfile.SetValue(ExifTag.Orientation, orientation.Value);
 			}
-			
+
 			if (withGps)
 			{
-				image.Metadata.ExifProfile.SetValue(ExifTag.GPSLatitudeRef, "N");
+				exifProfile.SetValue(ExifTag.GPSLatitudeRef, "N");
 			}
+
+			image.Metadata.ExifProfile = exifProfile;
 		}
 		
 		var stream = new MemoryStream();
@@ -91,8 +94,10 @@ public static class TestImages
 			}
 		});
 		
-		image.Metadata.ExifProfile = new ExifProfile();
-		image.Metadata.ExifProfile.SetValue(ExifTag.Orientation, orientation);
+		var exifProfile = new ExifProfile();
+		exifProfile.SetValue(ExifTag.Orientation, orientation);
+		image.Metadata.ExifProfile = exifProfile;
+
 		using var stream = new MemoryStream();
 		image.SaveAsPng(stream);
 		return stream.ToArray();

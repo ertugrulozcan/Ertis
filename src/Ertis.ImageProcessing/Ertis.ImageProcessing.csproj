@@ -4,13 +4,13 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<PackageId>Ertis.ImageProcessing</PackageId>
-		<PackageVersion>10.1.2</PackageVersion>
-		<Version>10.1.2</Version>
+		<PackageVersion>10.1.3</PackageVersion>
+		<Version>10.1.3</Version>
 		<Authors>Ertuğrul Özcan</Authors>
 	</PropertyGroup>
 	
 	<ItemGroup>
-		<PackageReference Include="SixLabors.ImageSharp" Version="4.1.3" />
+		<PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
 	</ItemGroup>
 	
 	<ItemGroup>

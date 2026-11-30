@@ -4,8 +4,8 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<PackageId>Ertis.MongoDB</PackageId>
-		<PackageVersion>10.1.7</PackageVersion>
-		<Version>10.1.7</Version>
+		<PackageVersion>10.1.8</PackageVersion>
+		<Version>10.1.8</Version>
 		<Authors>Ertuğrul Özcan</Authors>
 	</PropertyGroup>
 	
@@ -15,6 +15,6 @@
 	</ItemGroup>
 	
 	<ItemGroup>
-		<PackageReference Include="MongoDB.Driver" Version="3.13.0" />
+		<PackageReference Include="MongoDB.Driver" Version="3.14.1" />
 	</ItemGroup>
 </Project>

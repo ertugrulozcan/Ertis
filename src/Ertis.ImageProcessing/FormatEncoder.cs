@@ -45,7 +45,7 @@ public static class FormatEncoder
 			{
 				Quality = quality ?? Constants.DefaultQuality,
 				Method = level != null && Enum.IsDefined(typeof(WebpEncodingMethod), level) ? (WebpEncodingMethod)(object)level : WebpEncodingMethod.Level2,
-				FileFormat = WebpFileFormatType.Lossy,
+				FileFormat = quality >= 90 ? WebpFileFormatType.Lossless : WebpFileFormatType.Lossy,
 				NearLossless = false
 			},
 			_ => throw new ArgumentOutOfRangeException(nameof(format), format, null)

@@ -53,9 +53,9 @@ public class ImageProcessorTests
 		using var low = new MemoryStream();
 		using var high = new MemoryStream();
 		
-		await ImageProcessor.ConvertAsync(input, low, ImageFormat.JPEG, quality: 10, cancellationToken: CancellationToken);
+		await ImageProcessor.ConvertAsync(input, low, ImageFormat.JPEG, options: new ImageOptions { Quality = 10 }, cancellationToken: CancellationToken);
 		input.Position = 0;
-		await ImageProcessor.ConvertAsync(input, high, ImageFormat.JPEG, quality: 100, cancellationToken: CancellationToken);
+		await ImageProcessor.ConvertAsync(input, high, ImageFormat.JPEG, options: new ImageOptions { Quality = 100 }, cancellationToken: CancellationToken);
 		
 		Assert.True(low.Length < high.Length);
 	}
@@ -77,7 +77,7 @@ public class ImageProcessorTests
 	{
 		using var input = TestImages.Create(4, 4);
 		
-		var exception = await Assert.ThrowsAsync<ImageProcessingException>(() => ImageProcessor.ConvertAsync(input, new MemoryStream(), ImageFormat.JPEG, quality: quality, cancellationToken: CancellationToken));
+		var exception = await Assert.ThrowsAsync<ImageProcessingException>(() => ImageProcessor.ConvertAsync(input, new MemoryStream(), ImageFormat.JPEG, options: new ImageOptions { Quality = quality }, cancellationToken: CancellationToken));
 		
 		Assert.Equal(HttpStatusCode.BadRequest, exception.StatusCode);
 		Assert.Equal("InvalidQuality", exception.ErrorCode);
@@ -207,9 +207,9 @@ public class ImageProcessorTests
 		using var stretch = new MemoryStream();
 		using var withoutTargetSize = new MemoryStream();
 		
-		ImageProcessor.Resize(input, max, 50, 50, ImageFormat.JPEG, ResizeMode.Max, Anchor.TopLeft, SamplerAlgorithm.Lanczos, quality: 90);
+		ImageProcessor.Resize(input, max, 50, 50, ImageFormat.JPEG, ResizeMode.Max, Anchor.TopLeft, SamplerAlgorithm.Lanczos, options: new ImageOptions { Quality = 90 });
 		input.Position = 0;
-		ImageProcessor.Resize(input, stretch, 50, 50, ImageFormat.WEBP, ResizeMode.Stretch, sampler: SamplerAlgorithm.NearestNeighbor, level: 4);
+		ImageProcessor.Resize(input, stretch, 50, 50, ImageFormat.WEBP, ResizeMode.Stretch, sampler: SamplerAlgorithm.NearestNeighbor, options: new ImageOptions { Level = 4 });
 		input.Position = 0;
 		ImageProcessor.Resize(input, withoutTargetSize, 100, null, ImageFormat.PNG, targetSizeMode: TargetSizeMode.None);
 		
@@ -435,11 +435,11 @@ public class ImageProcessorTests
 		await ImageProcessor.ConvertAsync(TestImages.Create(20, 10, new JpegEncoder(), withGps: true), kept, ImageFormat.JPEG, cancellationToken: CancellationToken);
 		
 		// ReSharper disable once MethodHasAsyncOverload
-		ImageProcessor.Convert(TestImages.Create(20, 10, new JpegEncoder(), withGps: true), stripped, ImageFormat.JPEG, stripMetadata: true);
-		await ImageProcessor.ResizeAsync(TestImages.Create(20, 10, new JpegEncoder(), withGps: true), resized, 10, null, ImageFormat.JPEG, stripMetadata: true, cancellationToken: CancellationToken);
+		ImageProcessor.Convert(TestImages.Create(20, 10, new JpegEncoder(), withGps: true), stripped, ImageFormat.JPEG, new ImageOptions { StripMetadata = true });
+		await ImageProcessor.ResizeAsync(TestImages.Create(20, 10, new JpegEncoder(), withGps: true), resized, 10, null, ImageFormat.JPEG, options: new ImageOptions { StripMetadata = true }, cancellationToken: CancellationToken);
 		
 		// ReSharper disable once MethodHasAsyncOverload
-		ImageProcessor.Crop(TestImages.Create(20, 10, new JpegEncoder(), withGps: true), cropped, new CropBounds { Width = 5 }, ImageFormat.WEBP, stripMetadata: true);
+		ImageProcessor.Crop(TestImages.Create(20, 10, new JpegEncoder(), withGps: true), cropped, new CropBounds { Width = 5 }, ImageFormat.WEBP, new ImageOptions { StripMetadata = true });
 		
 		Assert.NotNull((await ImageProcessor.GetMetadataAsync(Rewind(kept), CancellationToken))?.ExifProfile);
 		Assert.Null((await ImageProcessor.GetMetadataAsync(Rewind(stripped), CancellationToken))?.ExifProfile);

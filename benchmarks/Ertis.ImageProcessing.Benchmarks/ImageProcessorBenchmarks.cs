@@ -49,7 +49,7 @@ public class ImageProcessorBenchmarks
 	{
 		using var input = new MemoryStream(this._image);
 		using var output = new MemoryStream();
-		await ImageProcessor.CropAsync(input, output, new CropBounds { X = 500, Y = 500, Width = 1000, Height = 1000 }, ImageFormat.JPEG, quality: 75);
+		await ImageProcessor.CropAsync(input, output, new CropBounds { X = 500, Y = 500, Width = 1000, Height = 1000 }, ImageFormat.JPEG, options: new ImageOptions { Quality = 75 });
 		return output.Length;
 	}
 	
@@ -57,7 +57,7 @@ public class ImageProcessorBenchmarks
 	{
 		using var input = new MemoryStream(this._image);
 		using var output = new MemoryStream();
-		await ImageProcessor.ResizeAsync(input, output, width, height, format, quality: 75, resizeQuality: this.ResizeQuality);
+		await ImageProcessor.ResizeAsync(input, output, width, height, format, options: new ImageOptions { Quality = 75 }, resizeQuality: this.ResizeQuality);
 		return output.Length;
 	}
 	

@@ -20,13 +20,13 @@ public static class ImageProcessor
 {
 	#region Methods
 	
-	public static void Crop(Stream imageStream, Stream outputStream, CropBounds bounds, ImageFormat destinationFormat, int? quality = null, int? level = null, bool stripMetadata = false)
+	public static void Crop(Stream imageStream, Stream outputStream, CropBounds bounds, ImageFormat destinationFormat, ImageOptions? options = null)
 	{
 		try
 		{
-			var encoder = FormatEncoder.GetDefaultFormatter(destinationFormat, quality, level);
+			var encoder = FormatEncoder.GetDefaultFormatter(destinationFormat, options);
 			using var image = Image.Load(imageStream);
-			CropCore(image, bounds, stripMetadata);
+			CropCore(image, bounds, options?.StripMetadata ?? false);
 			image.Save(outputStream, encoder);
 		}
 		catch (Exception ex) when (ToImageProcessingException(ex) is { } exception)
@@ -35,13 +35,13 @@ public static class ImageProcessor
 		}
 	}
 	
-	public static async Task CropAsync(Stream imageStream, Stream outputStream, CropBounds bounds, ImageFormat destinationFormat, int? quality = null, int? level = null, bool stripMetadata = false, CancellationToken cancellationToken = default)
+	public static async Task CropAsync(Stream imageStream, Stream outputStream, CropBounds bounds, ImageFormat destinationFormat, ImageOptions? options = null, CancellationToken cancellationToken = default)
 	{
 		try
 		{
-			var encoder = FormatEncoder.GetDefaultFormatter(destinationFormat, quality, level);
+			var encoder = FormatEncoder.GetDefaultFormatter(destinationFormat, options);
 			using var image = await Image.LoadAsync(imageStream, cancellationToken: cancellationToken);
-			CropCore(image, bounds, stripMetadata);
+			CropCore(image, bounds, options?.StripMetadata ?? false);
 			await image.SaveAsync(outputStream, encoder, cancellationToken: cancellationToken);
 		}
 		catch (Exception ex) when (ToImageProcessingException(ex) is { } exception)
@@ -59,13 +59,11 @@ public static class ImageProcessor
 		ResizeMode? mode = null, 
 		Anchor? anchor = null, 
 		SamplerAlgorithm? sampler = null, 
-		int? quality = null, 
-		int? level = null,
+		ImageOptions? options = null, 
 		TargetSizeMode targetSizeMode = TargetSizeMode.Auto,
-		bool stripMetadata = false,
 		ResizeQuality resizeQuality = ResizeQuality.Balanced)
 	{
-		ResizeAsync(imageStream, outputStream, width, height, destinationFormat, mode, anchor, sampler, quality, level, targetSizeMode, stripMetadata, resizeQuality).ConfigureAwait(false).GetAwaiter().GetResult();
+		ResizeAsync(imageStream, outputStream, width, height, destinationFormat, mode, anchor, sampler, options, targetSizeMode, resizeQuality).ConfigureAwait(false).GetAwaiter().GetResult();
 	}
 	
 	/// <summary>
@@ -80,10 +78,8 @@ public static class ImageProcessor
 		ResizeMode? mode = null, 
 		Anchor? anchor = null, 
 		SamplerAlgorithm? sampler = null, 
-		int? quality = null, 
-		int? level = null,
+		ImageOptions? options = null, 
 		TargetSizeMode targetSizeMode = TargetSizeMode.Auto, 
-		bool stripMetadata = false,
 		ResizeQuality resizeQuality = ResizeQuality.Balanced,
 		CancellationToken cancellationToken = default)
 	{
@@ -94,14 +90,14 @@ public static class ImageProcessor
 		
 		if (width == null && height == null)
 		{
-			await ConvertAsync(imageStream, outputStream, destinationFormat, quality, level, stripMetadata, cancellationToken);
+			await ConvertAsync(imageStream, outputStream, destinationFormat, options, cancellationToken);
 			return;
 		}
 		
 		MemoryStream? bufferedStream = null;
 		try
 		{
-			var encoder = FormatEncoder.GetDefaultFormatter(destinationFormat, quality, level);
+			var encoder = FormatEncoder.GetDefaultFormatter(destinationFormat, options);
 			
 			var resizeMode = mode ?? ResizeModeEnum.Crop;
 			var resampler = (sampler ?? SamplerAlgorithm.Bicubic).ToResampler()!;
@@ -133,8 +129,8 @@ public static class ImageProcessor
 			}
 			
 			using var image = await Image.LoadAsync(decoderOptions, imageStream, cancellationToken: cancellationToken);
-			Prepare(image, stripMetadata);
-			var options = new ResizeOptions
+			Prepare(image, options?.StripMetadata ?? false);
+			var resizeOptions = new ResizeOptions
 			{
 				Size = new Size(targetWidth, targetHeight),
 				Mode = resizeMode,
@@ -142,7 +138,7 @@ public static class ImageProcessor
 				Sampler = resampler
 			};
 			
-			image.Mutate(x => x.Resize(options)); 
+			image.Mutate(x => x.Resize(resizeOptions)); 
 			await image.SaveAsync(outputStream, encoder, cancellationToken: cancellationToken);
 		}
 		catch (Exception ex) when (ToImageProcessingException(ex) is { } exception)
@@ -158,13 +154,13 @@ public static class ImageProcessor
 		}
 	}
 	
-	public static void Convert(Stream imageStream, Stream outputStream, ImageFormat destinationFormat, int? quality = null, int? level = null, bool stripMetadata = false)
+	public static void Convert(Stream imageStream, Stream outputStream, ImageFormat destinationFormat, ImageOptions? options = null)
 	{
 		try
 		{
-			var encoder = FormatEncoder.GetDefaultFormatter(destinationFormat, quality, level);
+			var encoder = FormatEncoder.GetDefaultFormatter(destinationFormat, options);
 			using var image = Image.Load(imageStream);
-			Prepare(image, stripMetadata);
+			Prepare(image, options?.StripMetadata ?? false);
 			image.Save(outputStream, encoder);
 		}
 		catch (Exception ex) when (ToImageProcessingException(ex) is { } exception)
@@ -173,13 +169,13 @@ public static class ImageProcessor
 		}
 	}
 	
-	public static async Task ConvertAsync(Stream imageStream, Stream outputStream, ImageFormat destinationFormat, int? quality = null, int? level = null, bool stripMetadata = false, CancellationToken cancellationToken = default)
+	public static async Task ConvertAsync(Stream imageStream, Stream outputStream, ImageFormat destinationFormat, ImageOptions? options = null, CancellationToken cancellationToken = default)
 	{
 		try
 		{
-			var encoder = FormatEncoder.GetDefaultFormatter(destinationFormat, quality, level);
+			var encoder = FormatEncoder.GetDefaultFormatter(destinationFormat, options);
 			using var image = await Image.LoadAsync(imageStream, cancellationToken: cancellationToken);
-			Prepare(image, stripMetadata);
+			Prepare(image, options?.StripMetadata ?? false);
 			await image.SaveAsync(outputStream, encoder, cancellationToken: cancellationToken);
 		}
 		catch (Exception ex) when (ToImageProcessingException(ex) is { } exception)

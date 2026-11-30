@@ -71,7 +71,7 @@ public class OptionTests
 	[InlineData(9, WebpEncodingMethod.Level2)]
 	public void FormatEncoder_Webp_UsesTheLevel(int? level, WebpEncodingMethod expected)
 	{
-		var encoder = Assert.IsType<WebpEncoder>(FormatEncoder.GetDefaultFormatter(ImageFormat.WEBP, 80, level));
+		var encoder = Assert.IsType<WebpEncoder>(FormatEncoder.GetDefaultFormatter(ImageFormat.WEBP, options: new ImageOptions { Quality = 80, Level = level }));
 		
 		Assert.Equal(expected, encoder.Method);
 		Assert.Equal(80, encoder.Quality);
@@ -82,9 +82,11 @@ public class OptionTests
 	[InlineData(1, PngCompressionLevel.BestSpeed)]
 	[InlineData(9, PngCompressionLevel.BestCompression)]
 	[InlineData(12, PngCompressionLevel.DefaultCompression)]
+	[InlineData(0, PngCompressionLevel.NoCompression)]
+	[InlineData(-1, PngCompressionLevel.DefaultCompression)]
 	public void FormatEncoder_Png_UsesTheLevel(int? level, PngCompressionLevel expected)
 	{
-		Assert.Equal(expected, Assert.IsType<PngEncoder>(FormatEncoder.GetDefaultFormatter(ImageFormat.PNG, level: level)).CompressionLevel);
+		Assert.Equal(expected, Assert.IsType<PngEncoder>(FormatEncoder.GetDefaultFormatter(ImageFormat.PNG, options: new ImageOptions { Level = level })).CompressionLevel);
 	}
 	
 	[Fact]

@@ -20,13 +20,13 @@ public static class ImageProcessor
 	#region Methods
 	
 	[SuppressMessage("ReSharper", "AccessToDisposedClosure")]
-	public static void Crop(Stream imageStream, Stream outputStream, CropBounds bounds, ImageFormat destinationFormat, int? quality = null, int? level = null)
+	public static void Crop(Stream imageStream, Stream outputStream, CropBounds bounds, ImageFormat destinationFormat, ImageOptions? options = null)
 	{
 		try
 		{
 			using var image = Image.Load(imageStream);
 			image.Mutate(x => x.Crop(bounds.ToRectangle(image.Width, image.Height))); 
-			image.Save(outputStream, FormatEncoder.GetDefaultFormatter(destinationFormat, quality, level));
+			image.Save(outputStream, FormatEncoder.GetDefaultFormatter(destinationFormat, options));
 		}
 		catch (ImageProcessingException)
 		{
@@ -43,13 +43,13 @@ public static class ImageProcessor
 	}
 	
 	[SuppressMessage("ReSharper", "AccessToDisposedClosure")]
-	public static async Task CropAsync(Stream imageStream, Stream outputStream, CropBounds bounds, ImageFormat destinationFormat, int? quality = null, int? level = null, CancellationToken cancellationToken = default)
+	public static async Task CropAsync(Stream imageStream, Stream outputStream, CropBounds bounds, ImageFormat destinationFormat, ImageOptions? options = null, CancellationToken cancellationToken = default)
 	{
 		try
 		{
 			using var image = await Image.LoadAsync(imageStream, cancellationToken: cancellationToken);
 			image.Mutate(x => x.Crop(bounds.ToRectangle(image.Width, image.Height))); 
-			await image.SaveAsync(outputStream, FormatEncoder.GetDefaultFormatter(destinationFormat, quality, level), cancellationToken: cancellationToken);
+			await image.SaveAsync(outputStream, FormatEncoder.GetDefaultFormatter(destinationFormat, options), cancellationToken: cancellationToken);
 		}
 		catch (ImageProcessingException)
 		{
@@ -74,11 +74,10 @@ public static class ImageProcessor
 		ResizeMode? mode = null, 
 		Anchor? anchor = null, 
 		SamplerAlgorithm? sampler = null, 
-		int? quality = null, 
-		int? level = null,
+		ImageOptions? options = null, 
 		TargetSizeMode targetSizeMode = TargetSizeMode.Auto)
 	{
-		ResizeAsync(imageStream, outputStream, width, height, destinationFormat, mode, anchor, sampler, quality, level, targetSizeMode).ConfigureAwait(false).GetAwaiter().GetResult();
+		ResizeAsync(imageStream, outputStream, width, height, destinationFormat, mode, anchor, sampler, options, targetSizeMode).ConfigureAwait(false).GetAwaiter().GetResult();
 	}
 	
 	public static async Task ResizeAsync(
@@ -90,8 +89,7 @@ public static class ImageProcessor
 		ResizeMode? mode = null, 
 		Anchor? anchor = null, 
 		SamplerAlgorithm? sampler = null, 
-		int? quality = null, 
-		int? level = null,
+		ImageOptions? options = null, 
 		TargetSizeMode targetSizeMode = TargetSizeMode.Auto, 
 		CancellationToken cancellationToken = default)
 	{
@@ -113,7 +111,7 @@ public static class ImageProcessor
 			var resizeMode = mode ?? ResizeModeEnum.Crop;
 			var decoderOptions = GetDecoderOptions(sourceInfo, targetSizeMode, resizeMode, width, height, out var targetWidth, out var targetHeight);
 			using var image = await Image.LoadAsync(decoderOptions, imageStream, cancellationToken: cancellationToken);
-			var options = new ResizeOptions
+			var resizeOptions = new ResizeOptions
 			{
 				Size = new Size(targetWidth, targetHeight),
 				Mode = resizeMode,
@@ -121,8 +119,8 @@ public static class ImageProcessor
 				Sampler = (sampler ?? SamplerAlgorithm.Bicubic).ToResampler()!
 			};
 			
-			image.Mutate(x => x.Resize(options)); 
-			await image.SaveAsync(outputStream, FormatEncoder.GetDefaultFormatter(destinationFormat, quality, level), cancellationToken: cancellationToken);
+			image.Mutate(x => x.Resize(resizeOptions)); 
+			await image.SaveAsync(outputStream, FormatEncoder.GetDefaultFormatter(destinationFormat, options), cancellationToken: cancellationToken);
 		}
 		catch (ImageProcessingException)
 		{
@@ -146,7 +144,7 @@ public static class ImageProcessor
 		}
 	}
 	
-	public static void Convert(Stream imageStream, Stream outputStream, ImageFormat destinationFormat, int? quality = null, int? level = null)
+	public static void Convert(Stream imageStream, Stream outputStream, ImageFormat destinationFormat, ImageOptions? options = null)
 	{
 		try
 		{
@@ -160,7 +158,7 @@ public static class ImageProcessor
 					image.SaveAsGif(outputStream);
 					break;
 				case ImageFormat.Jpeg:
-					image.SaveAsJpeg(outputStream, FormatEncoder.GetDefaultFormatter(destinationFormat, quality, level) as JpegEncoder);
+					image.SaveAsJpeg(outputStream, FormatEncoder.GetDefaultFormatter(destinationFormat, options) as JpegEncoder);
 					break;
 				case ImageFormat.Pbm:
 					image.SaveAsPbm(outputStream);
@@ -175,7 +173,7 @@ public static class ImageProcessor
 					image.SaveAsTiff(outputStream);
 					break;
 				case ImageFormat.Webp:
-					image.SaveAsWebp(outputStream, FormatEncoder.GetDefaultFormatter(destinationFormat, quality, level) as WebpEncoder);
+					image.SaveAsWebp(outputStream, FormatEncoder.GetDefaultFormatter(destinationFormat, options) as WebpEncoder);
 					break;
 				default:
 					throw new ArgumentOutOfRangeException(nameof(destinationFormat), destinationFormat, "Unsupported image format");
@@ -195,7 +193,7 @@ public static class ImageProcessor
 		}
 	}
 	
-	public static async Task ConvertAsync(Stream imageStream, Stream outputStream, ImageFormat destinationFormat, int? quality = null, int? level = null, CancellationToken cancellationToken = default)
+	public static async Task ConvertAsync(Stream imageStream, Stream outputStream, ImageFormat destinationFormat, ImageOptions? options = null, CancellationToken cancellationToken = default)
 	{
 		try
 		{
@@ -209,7 +207,7 @@ public static class ImageProcessor
 					await image.SaveAsGifAsync(outputStream, cancellationToken: cancellationToken);
 					break;
 				case ImageFormat.Jpeg:
-					await image.SaveAsJpegAsync(outputStream, FormatEncoder.GetDefaultFormatter(destinationFormat, quality, level) as JpegEncoder, cancellationToken: cancellationToken);
+					await image.SaveAsJpegAsync(outputStream, FormatEncoder.GetDefaultFormatter(destinationFormat, options) as JpegEncoder, cancellationToken: cancellationToken);
 					break;
 				case ImageFormat.Pbm:
 					await image.SaveAsPbmAsync(outputStream, cancellationToken: cancellationToken);
@@ -224,7 +222,7 @@ public static class ImageProcessor
 					await image.SaveAsTiffAsync(outputStream, cancellationToken: cancellationToken);
 					break;
 				case ImageFormat.Webp:
-					await image.SaveAsWebpAsync(outputStream, FormatEncoder.GetDefaultFormatter(destinationFormat, quality, level) as WebpEncoder, cancellationToken: cancellationToken);
+					await image.SaveAsWebpAsync(outputStream, FormatEncoder.GetDefaultFormatter(destinationFormat, options) as WebpEncoder, cancellationToken: cancellationToken);
 					break;
 				default:
 					throw new ArgumentOutOfRangeException(nameof(destinationFormat), destinationFormat, "Unsupported image format");
